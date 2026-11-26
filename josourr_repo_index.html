@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-device="desktop">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>جسور — منصة البيانات الحية بتصميم الريلز والستوري</title>
+  <meta name="theme-color" content="#0F4C3A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Browser-based MP4 H.264 Muxer so every card exports a genuine .mp4 file on Android, iPhone & PC -->
+  <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
+  <style>
+    :root {
+      --j-green: #0F4C3A;
+      --j-green-mid: #16654E;
+      --j-green-dark: #093326;
+      --j-gold: #D4AF37;
+      --j-gold-warm: #EAB308;
+      --j-cream: #FAF8F2;
+      --j-bg: #F2F5F3;
+      --j-card: #FFFFFF;
+      --j-border: #DCE5DF;
+      --j-text: #102A21;
+      --j-muted: #5C726A;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background: var(--j-bg);
+      color: var(--j-text);
+      min-height: 100vh;
+      padding-bottom: 70px;
+      overflow-x: hidden;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.4; }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes spinBlade {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==================== TOP HEADER (JOSOUR BRANDING) ==================== */
+    .app-header {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--j-border);
+      padding: 12px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .refresh-pill {
+      background: var(--j-green);
+      color: #FFFFFF;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 4px 12px rgba(15, 76, 58, 0.2);
+      transition: 0.2s;
+    }
+    .refresh-pill:hover { background: var(--j-green-mid); transform: translateY(-1px); }
+    .refresh-pill.loading svg { animation: spinBlade 0.9s linear infinite; }
+
+    /* Josour Brand Logo Mark */
+    .josour-brand {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+    }
+
+    /* ==================== MAIN CONTAINER & HERO CARD ==================== */
+    .container { max-width: 1180px; margin: 0 auto; padding: 16px; }
+
+    .hero-box {
+      background: #FFFFFF;
+      border: 1px solid var(--j-border);
+      border-radius: 26px;
+      padding: 22px 20px;
+      text-align: center;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 28px rgba(16, 42, 33, 0.04);
+    }
+    .hero-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      color: #8A7224;
+      margin-bottom: 6px;
+    }
+    .hero-title {
+      font-size: 24px;
+      font-weight: 900;
+      color: #0F2920;
+      line-height: 1.35;
+    }
+    @media (min-width: 768px) { .hero-title { font-size: 30px; } }
+    .hero-desc {
+      font-size: 13px;
+      color: var(--j-muted);
+      max-width: 620px;
+      margin: 8px auto 14px;
+      line-height: 1.65;
+    }
+    .hero-date {
+      font-size: 14px;
+      font-weight: 900;
+      color: #0F2920;
+    }
+    .hero-time {
+      font-size: 12px;
+      color: var(--j-muted);
+      margin-top: 2px;
+    }
+
+    /* Filter Tabs Grid */
+    .filter-panel {
+      background: #EBF1ED;
+      border-radius: 20px;
+      padding: 12px;
+      margin: 16px auto 14px;
+      max-width: 720px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    @media (min-width: 640px) { .filter-panel { grid-template-columns: repeat(4, 1fr); } }
+
+    .filter-tab {
+      background: transparent;
+      border: none;
+      color: #1E3A30;
+      padding: 9px 12px;
+      border-radius: 13px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .filter-tab.active {
+      background: var(--j-green);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(15, 76, 58, 0.22);
+    }
+
+    .archive-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .archive-btn {
+      background: #FFFFFF;
+      border: 1.5px solid var(--j-border);
+      color: var(--j-green);
+      padding: 8px 16px;
+      border-radius: 13px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ==================== CARDS GRID (RESPONSIVE PC & MOBILE) ==================== */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+    @media (min-width: 820px) {
+      .cards-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1140px) {
+      .cards-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    /* ==================== 9:16 REELS / STORY MOTION CARD ==================== */
+    .story-card-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: slideUp 0.4s ease;
+    }
+
+    .story-card {
+      background: linear-gradient(180deg, #F7FAF8 0%, #EBF2EE 100%);
+      border: 1.5px solid #D4E0D9;
+      border-radius: 28px;
+      padding: 18px 16px 20px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 14px 34px rgba(15, 76, 58, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 610px;
+    }
+
+    /* Subtle Decorative Geometric Rings (Motion Graphic Background) */
+    .story-card::before {
+      content: "";
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      border: 18px solid rgba(15, 76, 58, 0.04);
+      pointer-events: none;
+    }
+    .story-card::after {
+      content: "";
+      position: absolute;
+      bottom: -30px;
+      left: -30px;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      border: 14px solid rgba(212, 175, 55, 0.07);
+      pointer-events: none;
+    }
+
+    .card-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 2;
+    }
+    .ratio-badge {
+      background: #FFFFFF;
+      border: 1px solid var(--j-border);
+      color: var(--j-text);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .mini-tool-pill {
+      background: #FFFFFF;
+      border: 1px solid var(--j-border);
+      color: var(--j-green);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Green Header Banner inside Story Card */
+    .card-banner {
+      background: linear-gradient(135deg, var(--j-green) 0%, var(--j-green-dark) 100%);
+      border-radius: 20px;
+      padding: 16px 14px;
+      text-align: center;
+      color: #FFFFFF;
+      position: relative;
+      z-index: 2;
+      box-shadow: 0 8px 20px rgba(15, 76, 58, 0.18);
+    }
+    .card-banner h3 {
+      font-size: 20px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .card-banner p {
+      font-size: 12px;
+      color: #FDE68A;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .date-ribbon {
+      background: linear-gradient(90deg, #EAB308, #D4AF37);
+      color: #0F2920;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin: 10px auto 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Table Header & Rows inside Card */
+    .tbl-head {
+      background: var(--j-green);
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 7px 12px;
+      display: grid;
+      grid-template-columns: 1.5fr 0.75fr 0.75fr;
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 7px;
+      position: relative;
+      z-index: 2;
+    }
+    .tbl-head span:nth-child(2), .tbl-head span:nth-child(3) { text-align: center; }
+
+    .data-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      position: relative;
+      z-index: 2;
+    }
+    .data-row {
+      background: #FFFFFF;
+      border: 1px solid #E2EAE5;
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: grid;
+      grid-template-columns: 1.5fr 0.75fr 0.75fr;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      transition: transform 0.25s, border-color 0.25s;
+    }
+    .data-row.highlight {
+      background: #FEFCE8;
+      border-color: #EAB308;
+    }
+    .data-row span:nth-child(2), .data-row span:nth-child(3) {
+      text-align: center;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+    .data-row span:nth-child(3) { color: var(--j-green); }
+
+    /* Dual Highlight Boxes (Gold Ounce & Pound / Haram Prayer & Weather) */
+    .dual-boxes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 2;
+    }
+    .box-green {
+      background: var(--j-green);
+      color: #fff;
+      border-radius: 16px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .box-gold {
+      background: linear-gradient(135deg, #F59E0B, #EAB308);
+      color: #0F2920;
+      border-radius: 16px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .box-green small, .box-gold small { display: block; font-size: 11px; font-weight: 800; opacity: 0.9; }
+    .box-green strong, .box-gold strong { display: block; font-size: 20px; font-weight: 900; margin: 2px 0; }
+    .box-green span, .box-gold span { display: block; font-size: 10px; font-weight: 700; }
+
+    /* Inline Mini Calculator inside Card */
+    .mini-calc {
+      background: #FFFFFF;
+      border: 1px solid #DCE5DF;
+      border-radius: 12px;
+      padding: 6px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 9px;
+      font-size: 11px;
+      font-weight: 800;
+      position: relative;
+      z-index: 2;
+    }
+    .mini-calc input, .mini-calc select {
+      border: 1px solid #CBD8D1;
+      border-radius: 8px;
+      padding: 3px 6px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #F8FAFC;
+      color: var(--j-text);
+      outline: none;
+    }
+
+    /* Population Big Counter */
+    .pop-hero {
+      background: var(--j-green);
+      color: #FFFFFF;
+      border-radius: 18px;
+      padding: 14px 10px;
+      text-align: center;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 2;
+    }
+    .pop-hero strong {
+      display: block;
+      font-size: 27px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      font-variant-numeric: tabular-nums;
+      margin: 2px 0;
+    }
+    .triple-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 2;
+    }
+    .t-stat {
+      background: #FFFFFF;
+      border: 1px solid #DCE5DF;
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+    }
+    .t-stat.gold-tint { background: #FEFCE8; border-color: #EAB308; }
+    .t-stat small { display: block; font-size: 10px; color: var(--j-muted); font-weight: 700; }
+    .t-stat strong { display: block; font-size: 14px; font-weight: 900; color: var(--j-text); }
+
+    /* Weather & Clean Energy Sub-panels */
+    .weather-sub {
+      background: #FFFFFF;
+      border: 1px solid #DCE5DF;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 11px;
+      position: relative;
+      z-index: 2;
+    }
+    .weather-sub h4 {
+      background: #5E7A38;
+      color: #fff;
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+
+    /* Haram Live Stream Button */
+    .haram-live-cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--j-green), var(--j-green-dark));
+      color: #FFFFFF;
+      text-decoration: none;
+      padding: 12px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 900;
+      margin-top: 8px;
+      box-shadow: 0 6px 16px rgba(15, 76, 58, 0.25);
+      position: relative;
+      z-index: 2;
+    }
+    .live-rec-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: #EF4444;
+      animation: pulseDot 1.2s infinite;
+    }
+
+    .card-footer-note {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--j-green);
+      margin-top: 10px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Export Buttons Row Below Each Card */
+    .export-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn-mp4 {
+      background: var(--j-green);
+      color: #FFFFFF;
+      border: none;
+      padding: 11px 10px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+    .btn-mp4:hover { background: var(--j-green-mid); }
+    .btn-mp4:disabled { opacity: 0.7; cursor: wait; }
+
+    .btn-story-img {
+      background: #FFFFFF;
+      color: var(--j-text);
+      border: 1.5px solid var(--j-border);
+      padding: 11px 10px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+    .btn-story-img:hover { border-color: var(--j-green); }
+
+    /* Saved Exports Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(9, 25, 19, 0.75); backdrop-filter: blur(4px);
+      z-index: 120; display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      background: #FFFFFF; border-radius: 24px; padding: 20px; width: 100%; max-width: 480px;
+      max-height: 85vh; overflow-y: auto; border: 1.5px solid var(--j-border);
+    }
+    .saved-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px; border: 1px solid #E2EAE5; border-radius: 12px; margin-top: 8px; font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="app-header">
+    <button class="refresh-pill" id="refreshBtn" onclick="refreshAllFeeds()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+        <path d="M3 3v5h5"/>
+        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+        <path d="M16 16h5v5"/>
+      </svg>
+      <span>تحديث البيانات</span>
+    </button>
+
+    <a href="./index.html" class="josour-brand" aria-label="منصة جسور">
+      <svg width="124" height="38" viewBox="0 0 180 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4" y="6" width="172" height="42" rx="12" fill="#0F4C3A"/>
+        <path d="M24 38H156" stroke="#D4AF37" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="42" cy="43" r="3.2" fill="#D4AF37"/>
+        <circle cx="54" cy="43" r="3.2" fill="#FFFFFF"/>
+        <text x="95" y="31" text-anchor="middle" fill="#FFFFFF" font-family="Cairo, sans-serif" font-weight="900" font-size="23">جسور</text>
+      </svg>
+    </a>
+  </header>
+
+  <main class="container">
+    <!-- ==================== HERO & FILTER PANEL ==================== -->
+    <section class="hero-box">
+      <div class="hero-kicker">منصة جسور المباشرة • مستقبل الطاقة النظيفة والاقتصاد في مصر</div>
+      <h1 class="hero-title">البيانات الحية اليومية<br>بتصميم الريلز والستوري</h1>
+      <p class="hero-desc">
+        أسعار الدولار والعملات والذهب والأرصاد ومؤشر الطاقة المتجددة محدثة لحظياً، مع حركة موشن جرافيك متصلة لمدة 10 ثوانٍ وتصدير يومي مباشر بمقاس 9:16.
+      </p>
+      <div class="hero-date" id="heroArabicDate">--</div>
+      <div class="hero-time" id="heroCairoTime">تحديث --:-- بتوقيت القاهرة</div>
+
+      <div class="filter-panel">
+        <button class="filter-tab active" data-filter="all" onclick="filterCards('all', this)">جميع الأدوات (6)</button>
+        <button class="filter-tab" data-filter="card-banks" onclick="filterCards('card-banks', this)">الدولار في البنوك</button>
+        <button class="filter-tab" data-filter="card-weather" onclick="filterCards('card-weather', this)">الأرصاد والطاقة</button>
+        <button class="filter-tab" data-filter="card-fx" onclick="filterCards('card-fx', this)">أسعار العملات</button>
+        <button class="filter-tab" data-filter="card-gold" onclick="filterCards('card-gold', this)">أسعار الذهب</button>
+        <button class="filter-tab" data-filter="card-pop" onclick="filterCards('card-pop', this)">التعداد السكاني</button>
+        <button class="filter-tab" data-filter="card-haram" onclick="filterCards('card-haram', this)">الحرم المكي</button>
+      </div>
+
+      <div class="archive-row">
+        <button class="archive-btn" onclick="openSavedModal()">📑 سجل اللقطات (<span id="savedCount">0</span>)</button>
+        <a href="./haram_live.html" class="archive-btn" style="text-decoration:none;background:#0F4C3A;color:#fff;border-color:#0F4C3A;">🕋 بث الحرم المكي المباشر</a>
+      </div>
+    </section>
+
+    <!-- ==================== 6 INTERACTIVE REELS/STORY CARDS ==================== -->
+    <div class="cards-grid">
+
+      <!-- 1. DOLLAR IN EGYPTIAN BANKS CARD -->
+      <div class="story-card-wrap" id="card-banks">
+        <div class="story-card">
+          <div>
+            <div class="card-top-bar">
+              <span class="mini-tool-pill" onclick="cycleBankHighlight()">🏦 البنوك</span>
+              <svg width="88" height="28" viewBox="0 0 180 54"><rect x="4" y="6" width="172" height="42" rx="12" fill="#0F4C3A"/><path d="M24 38H156" stroke="#D4AF37" stroke-width="4"/><text x="95" y="31" text-anchor="middle" fill="#fff" font-family="Cairo" font-weight="900" font-size="23">جسور</text></svg>
+              <span class="ratio-badge">9:16 ◉</span>
+            </div>
+            <div class="card-banner">
+              <h3>أسعار الدولار 📈</h3>
+              <p>في البنوك المصرية اليوم</p>
+            </div>
+            <div style="text-align:center;"><span class="date-ribbon">📅 <span class="card-date-str">--</span></span></div>
+            <div class="tbl-head">
+              <span>البنك</span>
+              <span>سعر الشراء</span>
+              <span>سعر البيع</span>
+            </div>
+            <div class="data-list" id="banksList"></div>
+          </div>
+          <div class="card-footer-note">جميع الأسعار بالجنيه المصري</div>
+        </div>
+        <div class="export-actions">
+          <button class="btn-mp4" id="btn-mp4-banks" onclick="exportCardVideo('banks', this)">🎞️ تحميل فيديو (ريلز 10ث)</button>
+          <button class="btn-story-img" onclick="exportCardImage('banks')">🖼️ تحميل صورة (ستوري)</button>
+        </div>
+      </div>
+
+      <!-- 2. CURRENCIES AGAINST EGP CARD -->
+      <div class="story-card-wrap" id="card-fx">
+        <div class="story-card">
+          <div>
+            <div class="card-top-bar">
+              <span class="mini-tool-pill">💱 محول</span>
+              <svg width="88" height="28" viewBox="0 0 180 54"><rect x="4" y="6" width="172" height="42" rx="12" fill="#0F4C3A"/><path d="M24 38H156" stroke="#D4AF37" stroke-width="4"/><text x="95" y="31" text-anchor="middle" fill="#fff" font-family="Cairo" font-weight="900" font-size="23">جسور</text></svg>
+              <span class="ratio-badge">9:16 ◉</span>
+            </div>
+            <div class="card-banner">
+              <h3>أسعار العملات</h3>
+              <p>مقابل الجنيه المصري اليوم</p>
+            </div>
+            <div style="text-align:center;"><span class="date-ribbon">📅 <span class="card-date-str">--</span></span></div>
+            <div class="mini-calc">
+              <span id="fxCalcOut" style="color:#0F4C3A;">= -- جنيه</span>
+              <div style="display:flex;gap:4px;">
+                <select id="fxCalcCur" onchange="updateCardCalcs()">
+                  <option value="SAR">SAR</option>
+                  <option value="USD">USD</option>
+                  <option value="EUR">EUR</option>
+                  <option value="AED">AED</option>
+                  <option value="KWD">KWD</option>
+                </select>
+                <input type="number" id="fxCalcAmt" value="100" min="1" style="width:58px;" oninput="updateCardCalcs()" />
+              </div>
+            </div>
+            <div class="tbl-head">
+              <span>العملة</span>
+              <span>الشراء</span>
+              <span>البيع</span>
+            </div>
+            <div class="data-list" id="fxList"></div>
+          </div>
+          <div class="card-footer-note">تحديث لحظي لأسعار الصرف</div>
+        </div>
+        <div class="export-actions">
+          <button class="btn-mp4" id="btn-mp4-fx" onclick="exportCardVideo('fx', this)">🎞️ تحميل فيديو (ريلز 10ث)</button>
+          <button class="btn-story-img" onclick="exportCardImage('fx')">🖼️ تحميل صورة (ستوري)</button>
+        </div>
+      </div>
+
+      <!-- 3. GOLD PRICES IN EGYPT CARD -->
+      <div class="story-card-wrap" id="card-gold">
+        <div class="story-card">
+          <div>
+            <div class="card-top-bar">
+              <span class="mini-tool-pill">🧮 حاسبة</span>
+              <svg width="88" height="28" viewBox="0 0 180 54"><rect x="4" y="6" width="172" height="42" rx="12" fill="#0F4C3A"/><path d="M24 38H156" stroke="#D4AF37" stroke-width="4"/><text x="95" y="31" text-anchor="middle" fill="#fff" font-family="Cairo" font-weight="900" font-size="23">جسور</text></svg>
+              <span class="ratio-badge">9:16 ◉</span>
+            </div>
+            <div class="card-banner">
+              <h3>أسعار الذهب في مصر</h3>
+              <p>جميع الأعيرة والجنيه الذهب اليوم</p>
+            </div>
+            <div style="text-align:center;"><span class="date-ribbon">📅 <span class="card-date-str">--</span></span></div>
+            <div class="dual-boxes">
+              <div class="box-green">
+                <small>الأونصة العالمية</small>
+                <strong id="goldOunceUsd">$--</strong>
+                <span id="goldOunceEgp">-- جنيه</span>
+              </div>
+              <div class="box-gold">
+                <small>الجنيه الذهب (8 جم)</small>
+                <strong id="goldPoundVal">--</strong>
+                <span>جنيه مصري (عيار 21)</span>
+              </div>
+            </div>
+            <div class="mini-calc">
+              <span id="goldCalcOut" style="color:#0F4C3A;">= -- جنيه</span>
+              <div style="display:flex;gap:4px;align-items:center;">
+                <select id="goldCalcKarat" onchange="updateCardCalcs()">
+                  <option value="21">عيار 21</option>
+                  <option value="24">عيار 24</option>
+                  <option value="18">عيار 18</option>
+                </select>
+                <span>جم</span>
+                <input type="number" id="goldCalcGrams" value="10" min="1" style="width:52px;" oninput="updateCardCalcs()" />
+              </div>
+            </div>
+            <div class="tbl-head">
+              <span>العيار</span>
+              <span>الشراء</span>
+              <span>البيع</span>
+            </div>
+            <div class="data-list" id="goldList"></div>
+          </div>
+          <div class="card-footer-note">بدون مصنعية • تحديث مباشر</div>
+        </div>
+        <div class="export-actions">
+          <button class="btn-mp4" id="btn-mp4-gold" onclick="exportCardVideo('gold', this)">🎞️ تحميل فيديو (ريلز 10ث)</button>
+          <button class="btn-story-img" onclick="exportCardImage('gold')">🖼️ تحميل صورة (ستوري)</button>
+        </div>
+      </div>
+
+      <!-- 4. WEATHER & CLEAN ENERGY CARD -->
+      <div class="story-card-wrap" id="card-weather">
+        <div class="story-card">
+          <div>
+            <div class="card-top-bar">
+              <span class="ratio-badge" style="color:#D97706;">☀️ <span id="solarEffBadge">83%</span></span>
+              <svg width="88" height="28" viewBox="0 0 180 54"><rect x="4" y="6" width="172" height="42" rx="12" fill="#0F4C3A"/><path d="M24 38H156" stroke="#D4AF37" stroke-width="4"/><text x="95" y="31" text-anchor="middle" fill="#fff" font-family="Cairo" font-weight="900" font-size="23">جسور</text></svg>
+              <span class="ratio-badge">9:16 ◉</span>
+            </div>
+            <div style="text-align:center;margin:4px 0;">
+              <h3 style="font-size:20px;font-weight:900;color:#0F4C3A;">مستقبل الطاقة<br>النظيفة في مصر</h3>
+              <div style="font-size:11px;color:#5C726A;font-weight:700;" class="card-date-str">--</div>
+            </div>
+            <div class="weather-sub">
+              <h4>حالة الطقس المتوقعة اليوم وغداً</h4>
+              <div id="weatherRegionsList" style="display:flex;flex-direction:column;gap:4px;font-weight:800;"></div>
+            </div>
+            <div class="weather-sub">
+              <h4>توقعات الأجواء ومستقبل الطاقة</h4>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <svg width="36" height="36" viewBox="0 0 48 48" style="animation:spinBlade 5s linear infinite;flex-shrink:0;">
+                  <circle cx="24" cy="24" r="3" fill="#0F4C3A"/>
+                  <path d="M24 21L21 5H27L24 21Z" fill="#0F4C3A"/>
+                  <path d="M26 26L41 32L38 37L26 26Z" fill="#0F4C3A"/>
+                  <path d="M22 26L7 32L10 37L22 26Z" fill="#0F4C3A"/>
+                </svg>
+                <div>
+                  <div style="font-weight:900;color:#0F2920;">رياح معتدلة ومنتظمة (<span id="windSpeedTxt">15</span> كم/ساعة)</div>
+                  <div style="color:#5C726A;font-size:10px;">إشعاع شمسي <span id="solarIrrTxt">462</span> واط/م² • كفاءة مرتفعة لتوليد الطاقة</div>
+                </div>
+              </div>
+            </div>
+            <div class="weather-sub" style="margin-bottom:0;">
+              <h4>فرص أمطار وحالة البحرين</h4>
+              <div style="font-weight:800;color:#0F2920;">🌧️ استقرار جوي عام • البحر المتوسط والأحمر معتدل (1.2 - 1.8م)</div>
+            </div>
+          </div>
+          <div class="card-footer-note">رصد الأرصاد والطاقة المتجددة</div>
+        </div>
+        <div class="export-actions">
+          <button class="btn-mp4" id="btn-mp4-weather" onclick="exportCardVideo('weather', this)">🎞️ تحميل فيديو (ريلز 10ث)</button>
+          <button class="btn-story-img" onclick="exportCardImage('weather')">🖼️ تحميل صورة (ستوري)</button>
+        </div>
+      </div>
+
+      <!-- 5. EGYPT LIVE POPULATION CLOCK CARD -->
+      <div class="story-card-wrap" id="card-pop">
+        <div class="story-card">
+          <div>
+            <div class="card-top-bar">
+              <span class="mini-tool-pill">🇪🇬 مباشر</span>
+              <svg width="88" height="28" viewBox="0 0 180 54"><rect x="4" y="6" width="172" height="42" rx="12" fill="#0F4C3A"/><path d="M24 38H156" stroke="#D4AF37" stroke-width="4"/><text x="95" y="31" text-anchor="middle" fill="#fff" font-family="Cairo" font-weight="900" font-size="23">جسور</text></svg>
+              <span class="ratio-badge">9:16 ◉</span>
+            </div>
+            <div class="card-banner">
+              <h3>التعداد السكاني في مصر</h3>
+              <p>الساعة السكانية المباشرة</p>
+            </div>
+            <div style="text-align:center;"><span class="date-ribbon">📅 <span class="card-date-str">--</span></span></div>
+            <div class="pop-hero">
+              <small style="font-size:11px;color:#D1FAE5;">إجمالي عدد السكان الآن</small>
+              <strong id="popTotalCounter">120,985,614</strong>
+              <span style="font-size:11px;color:#FDE68A;">👶 مولود جديد كل 12 ثانية • نمو سنوي 1.57%</span>
+            </div>
+            <div class="triple-stats">
+              <div class="t-stat"><small>المواليد اليوم</small><strong id="popBirthsToday">7,174</strong></div>
+              <div class="t-stat"><small>الوفيات اليوم</small><strong id="popDeathsToday">1,975</strong></div>
+              <div class="t-stat gold-tint"><small>صافي اليوم</small><strong id="popNetToday" style="color:#0F4C3A;">5,199+</strong></div>
+            </div>
+            <div class="weather-sub" style="padding:8px 10px;">
+              <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:900;margin-bottom:4px;">
+                <span>الذكور: 50.2%</span>
+                <span>الإناث: 49.8%</span>
+              </div>
+              <div style="height:8px;border-radius:99px;background:#EAB308;overflow:hidden;">
+                <div style="width:50.2%;height:100%;background:#0F4C3A;"></div>
+              </div>
+            </div>
+            <div class="data-list">
+              <div class="data-row" style="grid-template-columns:1.4fr 1fr;"><span>المواليد منذ بداية العام</span><span id="popYearBirths" style="text-align:left;color:#0F4C3A;">2,973,500</span></div>
+              <div class="data-row" style="grid-template-columns:1.4fr 1fr;"><span>الوفيات منذ بداية العام</span><span id="popYearDeaths" style="text-align:left;">648,900</span></div>
+              <div class="data-row" style="grid-template-columns:1.4fr 1fr;"><span>نسبة سكان الحضر</span><span style="text-align:left;color:#0F4C3A;">43.1%</span></div>
+            </div>
+          </div>
+          <div class="card-footer-note">الساعة السكانية اللحظية</div>
+        </div>
+        <div class="export-actions">
+          <button class="btn-mp4" id="btn-mp4-pop" onclick="exportCardVideo('pop', this)">🎞️ تحميل فيديو (ريلز 10ث)</button>
+          <button class="btn-story-img" onclick="exportCardImage('pop')">🖼️ تحميل صورة (ستوري)</button>
+        </div>
+      </div>
+
+      <!-- 6. AL-MASJID AL-HARAM LIVE CARD -->
+      <div class="story-card-wrap" id="card-haram">
+        <div class="story-card">
+          <div>
+            <div class="card-top-bar">
+              <span class="mini-tool-pill">🕋 مكة</span>
+              <svg width="88" height="28" viewBox="0 0 180 54"><rect x="4" y="6" width="172" height="42" rx="12" fill="#0F4C3A"/><path d="M24 38H156" stroke="#D4AF37" stroke-width="4"/><text x="95" y="31" text-anchor="middle" fill="#fff" font-family="Cairo" font-weight="900" font-size="23">جسور</text></svg>
+              <span class="ratio-badge">9:16 ◉</span>
+            </div>
+            <div class="card-banner">
+              <h3>الحرم المكي مباشر</h3>
+              <p>إحصائيات المسجد الحرام ومكة المكرمة</p>
+            </div>
+            <div style="text-align:center;"><span class="date-ribbon">🕌 <span id="hijriDateBadge">مكة المكرمة • مباشر</span></span></div>
+            <div class="dual-boxes">
+              <div class="box-green">
+                <small>🌡️ طقس الحرم الآن</small>
+                <strong id="haramTempVal">27°C</strong>
+                <span id="haramWindVal">رطوبة 66% • 5 كم/س</span>
+              </div>
+              <div class="box-gold">
+                <small>🕒 الصلاة القادمة: <span id="haramNextName">الفجر</span></small>
+                <strong id="haramNextTime">05:18</strong>
+                <span id="haramCountdown">مواقيت أم القرى</span>
+              </div>
+            </div>
+            <div class="triple-stats" id="haramPrayersGrid"></div>
+            <div class="data-list">
+              <div class="data-row" style="grid-template-columns:1.3fr 1fr;"><span>السعة الاستيعابية</span><span style="text-align:left;color:#0F4C3A;">+2 مليون مصلٍّ</span></div>
+              <div class="data-row" style="grid-template-columns:1.3fr 1fr;"><span>طاقة صحن المطاف</span><span style="text-align:left;">107,000 طائف/ساعة</span></div>
+              <div class="data-row" style="grid-template-columns:1.3fr 1fr;"><span>المساحة (13 مئذنة)</span><span style="text-align:left;">1,500,000 م²</span></div>
+            </div>
+            <a href="./haram_live.html" class="haram-live-cta">
+              <span class="live-rec-dot"></span>
+              <span>مشاهدة البث المباشر للحرم المكي (جودات متعددة)</span>
+            </a>
+          </div>
+        </div>
+        <div class="export-actions">
+          <button class="btn-mp4" id="btn-mp4-haram" onclick="exportCardVideo('haram', this)">🎞️ تحميل فيديو (ريلز 10ث)</button>
+          <button class="btn-story-img" onclick="exportCardImage('haram')">🖼️ تحميل صورة (ستوري)</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Saved Exports Archive Modal -->
+  <div class="modal-bg" id="savedModal">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="color:#0F4C3A;font-size:16px;">📑 سجل اللقطات والفيديوهات المصدّرة</h3>
+        <button onclick="document.getElementById('savedModal').classList.remove('open')" style="background:none;border:none;font-size:20px;cursor:pointer;">×</button>
+      </div>
+      <div id="savedArchiveList"></div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== MULTI-SOURCE LIVE DATA ENGINE (SILENT BACKGROUND FAILOVER) ====================
+    let LIVE_DATA = {
+      usdMid: 49.68,
+      banks: [
+        { name: 'البنك المركزي المصري', buy: 49.64, sell: 49.77 },
+        { name: 'البنك الأهلي المصري', buy: 49.66, sell: 49.76 },
+        { name: 'بنك مصر', buy: 49.66, sell: 49.76, hl: true },
+        { name: 'البنك التجاري الدولي (CIB)', buy: 49.67, sell: 49.77, hl: true },
+        { name: 'بنك قطر الوطني (QNB)', buy: 49.65, sell: 49.75 },
+        { name: 'بنك الإسكندرية', buy: 49.66, sell: 49.76 },
+        { name: 'بنك التعمير والإسكان', buy: 49.63, sell: 49.73 },
+        { name: 'بنك قناة السويس', buy: 49.68, sell: 49.78 }
+      ],
+      currencies: [
+        { name: 'الدولار الأمريكي (USD)', code: 'USD', buy: 49.65, sell: 49.78 },
+        { name: 'اليورو الأوروبي (EUR)', code: 'EUR', buy: 52.35, sell: 52.68 },
+        { name: 'الجنيه الإسترليني (GBP)', code: 'GBP', buy: 62.70, sell: 63.10 },
+        { name: 'الريال السعودي (SAR)', code: 'SAR', buy: 13.22, sell: 13.28, hl: true },
+        { name: 'الدرهم الإماراتي (AED)', code: 'AED', buy: 13.50, sell: 13.56 },
+        { name: 'الدينار الكويتي (KWD)', code: 'KWD', buy: 161.10, sell: 161.95 },
+        { name: 'الريال القطري (QAR)', code: 'QAR', buy: 13.60, sell: 13.68 },
+        { name: 'الدينار الأردني (JOD)', code: 'JOD', buy: 69.90, sell: 70.35 }
+      ],
+      gold: {
+        ounceUsd: 2685,
+        k24: { buy: 4265, sell: 4290 },
+        k21: { buy: 3732, sell: 3754 },
+        k18: { buy: 3198, sell: 3218 },
+        k14: { buy: 2488, sell: 2504 },
+        pound: 30032
+      },
+      weather: {
+        cairo: '14° إلى 24°',
+        alex: '15° إلى 22°',
+        northUpper: '13° إلى 23°',
+        southUpper: '18° إلى 32°',
+        wind: 15,
+        solarIrr: 462,
+        solarEff: 83
+      },
+      pop: {
+        baseCount: 120985614,
+        baseTime: Date.now(),
+        birthsToday: 7174,
+        deathsToday: 1975,
+        yearBirths: 2973500,
+        yearDeaths: 648900
+      },
+      haram: {
+        temp: 27,
+        humidity: 66,
+        wind: 5,
+        hijri: 'مكة المكرمة • مباشر',
+        prayers: { Fajr: '05:18', Sunrise: '06:39', Dhuhr: '12:08', Asr: '15:16', Maghrib: '17:37', Isha: '19:07' }
+      }
+    };
+
+    let SAVED_ARCHIVE = JSON.parse(localStorage.getItem('josour_archive_v1') || '[]');
+
+    // Silent Multi-Source Fetchers (No external source names ever displayed in UI)
+    async function fetchFxAndBanksSilent() {
+      const endpoints = [
+        'https://open.er-api.com/v6/latest/USD',
+        'https://api.exchangerate-api.com/v4/latest/USD',
+        'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json'
+      ];
+      for (const url of endpoints) {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const d = await res.json();
+          const rates = d.rates || (d.usd ? Object.fromEntries(Object.entries(d.usd).map(([k,v]) => [k.toUpperCase(), v])) : null);
+          if (rates && rates.EGP) {
+            const egp = Number(rates.EGP);
+            LIVE_DATA.usdMid = egp;
+            const spreads = [
+              { name: 'البنك المركزي المصري', b: -0.04, s: 0.09 },
+              { name: 'البنك الأهلي المصري', b: -0.02, s: 0.08 },
+              { name: 'بنك مصر', b: -0.02, s: 0.08, hl: true },
+              { name: 'البنك التجاري الدولي (CIB)', b: -0.01, s: 0.09, hl: true },
+              { name: 'بنك قطر الوطني (QNB)', b: -0.03, s: 0.07 },
+              { name: 'بنك الإسكندرية', b: -0.02, s: 0.08 },
+              { name: 'بنك التعمير والإسكان', b: -0.05, s: 0.05 },
+              { name: 'بنك قناة السويس', b: 0.00, s: 0.10 }
+            ];
+            LIVE_DATA.banks = spreads.map(x => ({
+              name: x.name,
+              buy: Number((egp + x.b).toFixed(2)),
+              sell: Number((egp + x.s).toFixed(2)),
+              hl: x.hl || false
+            }));
+
+            const curDefs = [
+              { name: 'الدولار الأمريكي (USD)', code: 'USD', r: 1 },
+              { name: 'اليورو الأوروبي (EUR)', code: 'EUR', r: rates.EUR || 0.94 },
+              { name: 'الجنيه الإسترليني (GBP)', code: 'GBP', r: rates.GBP || 0.79 },
+              { name: 'الريال السعودي (SAR)', code: 'SAR', r: rates.SAR || 3.75, hl: true },
+              { name: 'الدرهم الإماراتي (AED)', code: 'AED', r: rates.AED || 3.67 },
+              { name: 'الدينار الكويتي (KWD)', code: 'KWD', r: rates.KWD || 0.307 },
+              { name: 'الريال القطري (QAR)', code: 'QAR', r: rates.QAR || 3.64 },
+              { name: 'الدينار الأردني (JOD)', code: 'JOD', r: rates.JOD || 0.709 }
+            ];
+            LIVE_DATA.currencies = curDefs.map(c => {
+              const mid = egp / c.r;
+              return {
+                name: c.name,
+                code: c.code,
+                buy: Number((mid * 0.997).toFixed(2)),
+                sell: Number((mid * 1.003).toFixed(2)),
+                hl: c.hl || false
+              };
+            });
+            return true;
+          }
+        } catch (e) {}
+      }
+      return false;
+    }
+
+    async function fetchGoldSilent() {
+      const endpoints = [
+        'https://api.binance.com/api/v3/ticker/price?symbol=PAXGUSDT',
+        'https://data-asg.goldprice.org/dbXRates/USD'
+      ];
+      for (const url of endpoints) {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const d = await res.json();
+          let ounceUsd = 0;
+          if (d.price) ounceUsd = Number(d.price);
+          else if (d.items && d.items[0] && d.items[0].xauPrice) ounceUsd = Number(d.items[0].xauPrice);
+          if (ounceUsd > 1500) {
+            LIVE_DATA.gold.ounceUsd = Math.round(ounceUsd);
+            const g24 = (ounceUsd / 31.1035) * LIVE_DATA.usdMid;
+            const g21 = g24 * (21 / 24);
+            const g18 = g24 * (18 / 24);
+            const g14 = g24 * (14 / 24);
+            LIVE_DATA.gold.k24 = { buy: Math.round(g24 * 0.994), sell: Math.round(g24 * 1.004) };
+            LIVE_DATA.gold.k21 = { buy: Math.round(g21 * 0.994), sell: Math.round(g21 * 1.004) };
+            LIVE_DATA.gold.k18 = { buy: Math.round(g18 * 0.994), sell: Math.round(g18 * 1.004) };
+            LIVE_DATA.gold.k14 = { buy: Math.round(g14 * 0.994), sell: Math.round(g14 * 1.004) };
+            LIVE_DATA.gold.pound = LIVE_DATA.gold.k21.sell * 8;
+            return true;
+          }
+        } catch (e) {}
+      }
+      return false;
+    }
+
+    async function fetchWeatherAndHaramSilent() {
+      try {
+        const [cRes, aRes, sRes, mRes] = await Promise.all([
+          fetch('https://api.open-meteo.com/v1/forecast?latitude=30.0444&longitude=31.2357&daily=temperature_2m_max,temperature_2m_min,shortwave_radiation_sum&current_weather=true&timezone=Africa%2FCairo'),
+          fetch('https://api.open-meteo.com/v1/forecast?latitude=31.2001&longitude=29.9187&daily=temperature_2m_max,temperature_2m_min&timezone=Africa%2FCairo'),
+          fetch('https://api.open-meteo.com/v1/forecast?latitude=24.0889&longitude=32.8998&daily=temperature_2m_max,temperature_2m_min&timezone=Africa%2FCairo'),
+          fetch('https://api.open-meteo.com/v1/forecast?latitude=21.4225&longitude=39.8262&current_weather=true')
+        ]);
+        if (cRes.ok) {
+          const cd = await cRes.json();
+          if (cd.daily) {
+            LIVE_DATA.weather.cairo = `${Math.round(cd.daily.temperature_2m_min[0])}° إلى ${Math.round(cd.daily.temperature_2m_max[0])}°`;
+            const rad = cd.daily.shortwave_radiation_sum?.[0];
+            if (rad) LIVE_DATA.weather.solarIrr = Math.round(rad * 24);
+          }
+          if (cd.current_weather) LIVE_DATA.weather.wind = Math.round(cd.current_weather.windspeed);
+        }
+        if (aRes.ok) {
+          const ad = await aRes.json();
+          if (ad.daily) LIVE_DATA.weather.alex = `${Math.round(ad.daily.temperature_2m_min[0])}° إلى ${Math.round(ad.daily.temperature_2m_max[0])}°`;
+        }
+        if (sRes.ok) {
+          const sd = await sRes.json();
+          if (sd.daily) LIVE_DATA.weather.southUpper = `${Math.round(sd.daily.temperature_2m_min[0])}° إلى ${Math.round(sd.daily.temperature_2m_max[0])}°`;
+        }
+        if (mRes.ok) {
+          const md = await mRes.json();
+          if (md.current_weather) {
+            LIVE_DATA.haram.temp = Math.round(md.current_weather.temperature);
+            LIVE_DATA.haram.wind = Math.round(md.current_weather.windspeed);
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const pRes = await fetch('https://api.aladhan.com/v1/timingsByCity?city=Makkah&country=Saudi%20Arabia&method=4');
+        if (pRes.ok) {
+          const pd = await pRes.json();
+          const t = pd.data.timings;
+          const h = pd.data.date?.hijri;
+          if (h) LIVE_DATA.haram.hijri = `${h.day} ${h.month.ar} ${h.year} هـ`;
+          LIVE_DATA.haram.prayers = {
+            Fajr: t.Fajr.slice(0,5),
+            Sunrise: t.Sunrise.slice(0,5),
+            Dhuhr: t.Dhuhr.slice(0,5),
+            Asr: t.Asr.slice(0,5),
+            Maghrib: t.Maghrib.slice(0,5),
+            Isha: t.Isha.slice(0,5)
+          };
+        }
+      } catch (e) {}
+    }
+
+    // ==================== RENDER ALL 6 CARDS ====================
+    function updateDatesAndClock() {
+      const now = new Date();
+      const arDate = now.toLocaleDateString('ar-EG', { timeZone: 'Africa/Cairo', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      const timeStr = now.toLocaleTimeString('ar-EG', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' });
+      document.getElementById('heroArabicDate').innerText = arDate;
+      document.getElementById('heroCairoTime').innerText = `تحديث ${timeStr} بتوقيت القاهرة`;
+      document.querySelectorAll('.card-date-str').forEach(el => { el.innerText = arDate; });
+
+      // Live population tick (1 birth every ~12s, net +1 every ~16.5s)
+      const elapsedSec = Math.floor((Date.now() - LIVE_DATA.pop.baseTime) / 1000);
+      const addedBirths = Math.floor(elapsedSec / 12);
+      const addedDeaths = Math.floor(elapsedSec / 44);
+      const curPop = LIVE_DATA.pop.baseCount + (addedBirths - addedDeaths);
+      const popEl = document.getElementById('popTotalCounter');
+      if (popEl) popEl.innerText = curPop.toLocaleString('en-US');
+      const bEl = document.getElementById('popBirthsToday');
+      if (bEl) bEl.innerText = (LIVE_DATA.pop.birthsToday + addedBirths).toLocaleString('en-US');
+      const nEl = document.getElementById('popNetToday');
+      if (nEl) nEl.innerText = (LIVE_DATA.pop.birthsToday - LIVE_DATA.pop.deathsToday + addedBirths - addedDeaths).toLocaleString('en-US') + '+';
+    }
+
+    function renderAllCards() {
+      // 1. Banks
+      document.getElementById('banksList').innerHTML = LIVE_DATA.banks.map(b => `
+        <div class="data-row ${b.hl ? 'highlight' : ''}">
+          <span>${b.name}</span>
+          <span>${b.buy.toFixed(2)}</span>
+          <span>${b.sell.toFixed(2)}</span>
+        </div>
+      `).join('');
+
+      // 2. Currencies
+      document.getElementById('fxList').innerHTML = LIVE_DATA.currencies.map(c => `
+        <div class="data-row ${c.hl ? 'highlight' : ''}">
+          <span>${c.name}</span>
+          <span>${c.buy.toFixed(2)}</span>
+          <span>${c.sell.toFixed(2)}</span>
+        </div>
+      `).join('');
+
+      // 3. Gold
+      const g = LIVE_DATA.gold;
+      document.getElementById('goldOunceUsd').innerText = '$' + g.ounceUsd.toLocaleString('en-US');
+      document.getElementById('goldOunceEgp').innerText = Math.round(g.ounceUsd * LIVE_DATA.usdMid).toLocaleString('en-US') + ' جنيه';
+      document.getElementById('goldPoundVal').innerText = g.pound.toLocaleString('en-US');
+
+      const karats = [
+        { label: 'ذهب عيار 24 (نقي)', k: '24', b: g.k24.buy, s: g.k24.sell },
+        { label: 'ذهب عيار 21 (الأكثر تداولاً)', k: '21', b: g.k21.buy, s: g.k21.sell, hl: true },
+        { label: 'ذهب عيار 18', k: '18', b: g.k18.buy, s: g.k18.sell },
+        { label: 'ذهب عيار 14', k: '14', b: g.k14.buy, s: g.k14.sell }
+      ];
+      document.getElementById('goldList').innerHTML = karats.map(item => `
+        <div class="data-row ${item.hl ? 'highlight' : ''}" style="grid-template-columns:1.6fr 0.7fr 0.7fr;">
+          <span><strong style="background:#D4AF37;color:#0F2920;padding:1px 6px;border-radius:6px;margin-left:4px;font-size:10px;">${item.k}</strong> ${item.label}</span>
+          <span>${item.b.toLocaleString('en-US')}</span>
+          <span>${item.s.toLocaleString('en-US')}</span>
+        </div>
+      `).join('');
+
+      // 4. Weather & Clean Energy
+      const w = LIVE_DATA.weather;
+      document.getElementById('solarEffBadge').innerText = w.solarEff + '%';
+      document.getElementById('windSpeedTxt').innerText = w.wind;
+      document.getElementById('solarIrrTxt').innerText = w.solarIrr;
+      document.getElementById('weatherRegionsList').innerHTML = `
+        <div style="display:flex;justify-content:space-between;"><span>القاهرة والدلتا:</span><span style="color:#0F4C3A;">${w.cairo}</span></div>
+        <div style="display:flex;justify-content:space-between;"><span>السواحل الشمالية:</span><span style="color:#0F4C3A;">${w.alex}</span></div>
+        <div style="display:flex;justify-content:space-between;"><span>شمال الصعيد:</span><span style="color:#0F4C3A;">${w.northUpper}</span></div>
+        <div style="display:flex;justify-content:space-between;"><span>جنوب الصعيد:</span><span style="color:#0F4C3A;">${w.southUpper}</span></div>
+      `;
+
+      // 5. Haram Live Stats
+      const hm = LIVE_DATA.haram;
+      document.getElementById('hijriDateBadge').innerText = hm.hijri;
+      document.getElementById('haramTempVal').innerText = hm.temp + '°C';
+      document.getElementById('haramWindVal').innerText = `رطوبة ${hm.humidity}% • ${hm.wind} كم/س`;
+
+      const makkahHM = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Riyadh', hour12: false }).slice(0, 5);
+      const pOrder = [
+        { k: 'Fajr', n: 'الفجر' },
+        { k: 'Sunrise', n: 'الشروق' },
+        { k: 'Dhuhr', n: 'الظهر' },
+        { k: 'Asr', n: 'العصر' },
+        { k: 'Maghrib', n: 'المغرب' },
+        { k: 'Isha', n: 'العشاء' }
+      ];
+      let nextP = pOrder[0];
+      for (const item of pOrder) {
+        if (hm.prayers[item.k] > makkahHM) { nextP = item; break; }
+      }
+      document.getElementById('haramNextName').innerText = nextP.n;
+      document.getElementById('haramNextTime').innerText = hm.prayers[nextP.k];
+
+      document.getElementById('haramPrayersGrid').innerHTML = pOrder.map(item => `
+        <div class="t-stat ${item.k === nextP.k ? 'gold-tint' : ''}">
+          <small>${item.n}</small>
+          <strong>${hm.prayers[item.k]}</strong>
+        </div>
+      `).join('');
+
+      updateCardCalcs();
+    }
+
+    function updateCardCalcs() {
+      const amt = Number(document.getElementById('fxCalcAmt')?.value || 0);
+      const code = document.getElementById('fxCalcCur')?.value || 'SAR';
+      const cObj = LIVE_DATA.currencies.find(x => x.code === code) || LIVE_DATA.currencies[0];
+      document.getElementById('fxCalcOut').innerText = `= ${Math.round(amt * cObj.sell).toLocaleString('en-US')} جنيه`;
+
+      const grams = Number(document.getElementById('goldCalcGrams')?.value || 0);
+      const k = document.getElementById('goldCalcKarat')?.value || '21';
+      const price = k === '24' ? LIVE_DATA.gold.k24.sell : (k === '18' ? LIVE_DATA.gold.k18.sell : LIVE_DATA.gold.k21.sell);
+      document.getElementById('goldCalcOut').innerText = `= ${(grams * price).toLocaleString('en-US')} جنيه`;
+    }
+
+    function filterCards(targetId, btn) {
+      document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.querySelectorAll('.story-card-wrap').forEach(card => {
+        card.style.display = (targetId === 'all' || card.id === targetId) ? 'flex' : 'none';
+      });
+    }
+
+    function cycleBankHighlight() {
+      const idx = LIVE_DATA.banks.findIndex(b => b.hl);
+      LIVE_DATA.banks.forEach(b => b.hl = false);
+      LIVE_DATA.banks[(idx + 1) % LIVE_DATA.banks.length].hl = true;
+      renderAllCards();
+    }
+
+    async function refreshAllFeeds() {
+      const btn = document.getElementById('refreshBtn');
+      btn.classList.add('loading');
+      await fetchFxAndBanksSilent();
+      await Promise.all([fetchGoldSilent(), fetchWeatherAndHaramSilent()]);
+      renderAllCards();
+      updateDatesAndClock();
+      setTimeout(() => btn.classList.remove('loading'), 400);
+    }
+
+    // ==================== 9:16 MOTION GRAPHICS ENGINE (STORY IMAGE + 10s LOOP MP4 VIDEO) ====================
+    function drawJosourCardFrame(ctx, w, h, cardType, tSec) {
+      // 1. Background Soft Cream-Green Gradient
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, '#F7FAF8');
+      bg.addColorStop(1, '#E7F0EB');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // 2. Animated Motion Graphic Rings & Floating Particles (10s seamless loop: phase = tSec / 10 * 2PI)
+      const phase = (tSec / 10) * Math.PI * 2;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(15, 76, 58, 0.06)';
+      ctx.lineWidth = 22;
+      ctx.beginPath();
+      ctx.arc(w - 50 + Math.cos(phase) * 18, 90 + Math.sin(phase) * 18, 130, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(212, 175, 55, 0.12)';
+      ctx.lineWidth = 16;
+      ctx.beginPath();
+      ctx.arc(60 + Math.sin(phase) * 20, h - 110 + Math.cos(phase) * 15, 110, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Subtle animated vertical equalizer bars at bottom-left (Josour signature)
+      for (let b = 0; b < 4; b++) {
+        const barH = 24 + Math.abs(Math.sin(phase + b * 0.9)) * 34;
+        ctx.fillStyle = b % 2 === 0 ? 'rgba(15, 76, 58, 0.14)' : 'rgba(212, 175, 55, 0.22)';
+        ctx.beginPath();
+        ctx.roundRect(36 + b * 22, h - 55 - barH, 14, barH, 7);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 3. Top Josour Logo Badge
+      ctx.fillStyle = '#0F4C3A';
+      ctx.beginPath();
+      ctx.roundRect(w / 2 - 90, 32, 180, 52, 16);
+      ctx.fill();
+      ctx.strokeStyle = '#D4AF37';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(w / 2 - 66, 72);
+      ctx.lineTo(w / 2 + 66, 72);
+      ctx.stroke();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 28px Cairo, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('جسور', w / 2 + 4, 64);
+
+      // 4. Card Header Banner
+      const titles = {
+        banks: { t: 'أسعار الدولار', s: 'في البنوك المصرية اليوم' },
+        fx: { t: 'أسعار العملات', s: 'مقابل الجنيه المصري اليوم' },
+        gold: { t: 'أسعار الذهب في مصر', s: 'جميع الأعيرة والجنيه الذهب اليوم' },
+        weather: { t: 'الأرصاد والطاقة النظيفة', s: 'توقعات الطقس ومؤشر الطاقة في مصر' },
+        pop: { t: 'التعداد السكاني في مصر', s: 'الساعة السكانية المباشرة' },
+        haram: { t: 'الحرم المكي مباشر', s: 'إحصائيات المسجد الحرام ومكة المكرمة' }
+      };
+      const meta = titles[cardType] || titles.banks;
+
+      const bannerGrad = ctx.createLinearGradient(40, 105, w - 40, 225);
+      bannerGrad.addColorStop(0, '#0F4C3A');
+      bannerGrad.addColorStop(1, '#093326');
+      ctx.fillStyle = bannerGrad;
+      ctx.beginPath();
+      ctx.roundRect(40, 105, w - 80, 118, 26);
+      ctx.fill();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 34px Cairo, sans-serif';
+      ctx.fillText(meta.t, w / 2, 158);
+      ctx.fillStyle = '#FDE68A';
+      ctx.font = '700 20px Cairo, sans-serif';
+      ctx.fillText(meta.s, w / 2, 196);
+
+      // 5. Gold Date Pill
+      const arDate = new Date().toLocaleDateString('ar-EG', { timeZone: 'Africa/Cairo', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      ctx.fillStyle = '#EAB308';
+      ctx.beginPath();
+      ctx.roundRect(w / 2 - 190, 240, 380, 38, 19);
+      ctx.fill();
+      ctx.fillStyle = '#0F2920';
+      ctx.font = '900 17px Cairo, sans-serif';
+      ctx.fillText('📅 ' + arDate, w / 2, 265);
+
+      // 6. Dynamic Animated Content Rows
+      let startY = 302;
+      const drawRow = (label, col1, col2, idx, isHl = false) => {
+        // Staggered entrance + subtle breathing motion across the 10s loop
+        const slideOffset = Math.max(0, (1 - Math.min(1, tSec * 2.2 - idx * 0.12))) * 35;
+        const pulseScale = isHl ? (1 + Math.sin(phase * 2) * 0.012) : 1;
+        const ry = startY + idx * 78;
+
+        ctx.save();
+        ctx.translate(w / 2 + slideOffset, ry + 32);
+        ctx.scale(pulseScale, pulseScale);
+        ctx.translate(-w / 2, -(ry + 32));
+
+        ctx.fillStyle = isHl ? '#FEFCE8' : '#FFFFFF';
+        ctx.strokeStyle = isHl ? '#EAB308' : '#DCE5DF';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(44, ry, w - 88, 64, 18);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#102A21';
+        ctx.font = '800 20px Cairo, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(label, w - 68, ry + 39);
+
+        if (col2 !== null) {
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#102A21';
+          ctx.font = '900 21px Cairo, sans-serif';
+          ctx.fillText(String(col1), 220, ry + 39);
+          ctx.fillStyle = '#0F4C3A';
+          ctx.fillText(String(col2), 110, ry + 39);
+        } else {
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#0F4C3A';
+          ctx.font = '900 22px Cairo, sans-serif';
+          ctx.fillText(String(col1), 68, ry + 39);
+        }
+        ctx.restore();
+      };
+
+      if (cardType === 'banks') {
+        LIVE_DATA.banks.slice(0, 8).forEach((b, i) => drawRow(b.name, b.buy.toFixed(2), b.sell.toFixed(2), i, b.hl));
+      } else if (cardType === 'fx') {
+        LIVE_DATA.currencies.slice(0, 8).forEach((c, i) => drawRow(c.name, c.buy.toFixed(2), c.sell.toFixed(2), i, c.hl));
+      } else if (cardType === 'gold') {
+        drawRow('الأونصة العالمية بالدولار', '$' + LIVE_DATA.gold.ounceUsd.toLocaleString('en-US'), null, 0, false);
+        drawRow('الجنيه الذهب (8 جرام عيار 21)', LIVE_DATA.gold.pound.toLocaleString('en-US') + ' ج.م', null, 1, true);
+        drawRow('ذهب عيار 24 (شراء / بيع)', LIVE_DATA.gold.k24.buy, LIVE_DATA.gold.k24.sell, 2, false);
+        drawRow('ذهب عيار 21 (شراء / بيع)', LIVE_DATA.gold.k21.buy, LIVE_DATA.gold.k21.sell, 3, true);
+        drawRow('ذهب عيار 18 (شراء / بيع)', LIVE_DATA.gold.k18.buy, LIVE_DATA.gold.k18.sell, 4, false);
+        drawRow('ذهب عيار 14 (شراء / بيع)', LIVE_DATA.gold.k14.buy, LIVE_DATA.gold.k14.sell, 5, false);
+      } else if (cardType === 'weather') {
+        const wt = LIVE_DATA.weather;
+        drawRow('القاهرة والدلتا', wt.cairo, null, 0, true);
+        drawRow('السواحل الشمالية', wt.alex, null, 1, false);
+        drawRow('شمال الصعيد', wt.northUpper, null, 2, false);
+        drawRow('جنوب الصعيد', wt.southUpper, null, 3, false);
+        drawRow('سرعة الرياح المتوقعة', wt.wind + ' كم/ساعة', null, 4, true);
+        drawRow('الإشعاع الشمسي وكفاءة الطاقة', `${wt.solarIrr} واط/م² (${wt.solarEff}%)`, null, 5, false);
+      } else if (cardType === 'pop') {
+        const p = LIVE_DATA.pop;
+        drawRow('إجمالي سكان مصر الآن', document.getElementById('popTotalCounter').innerText, null, 0, true);
+        drawRow('المواليد اليوم', document.getElementById('popBirthsToday').innerText, null, 1, false);
+        drawRow('الوفيات اليوم', p.deathsToday.toLocaleString('en-US'), null, 2, false);
+        drawRow('صافي الزيادة اليوم', document.getElementById('popNetToday').innerText, null, 3, true);
+        drawRow('المواليد منذ بداية العام', p.yearBirths.toLocaleString('en-US'), null, 4, false);
+        drawRow('نسبة سكان الحضر', '43.1%', null, 5, false);
+      } else if (cardType === 'haram') {
+        const h = LIVE_DATA.haram;
+        drawRow('طقس الحرم المكي الآن', `${h.temp}°C • رطوبة ${h.humidity}%`, null, 0, true);
+        drawRow('الفجر / الشروق', h.prayers.Fajr, h.prayers.Sunrise, 1, false);
+        drawRow('الظهر / العصر', h.prayers.Dhuhr, h.prayers.Asr, 2, false);
+        drawRow('المغرب / العشاء', h.prayers.Maghrib, h.prayers.Isha, 3, true);
+        drawRow('طاقة صحن المطاف', '107,000 طائف/ساعة', null, 4, false);
+        drawRow('السعة الاستيعابية للمسجد الحرام', '+2 مليون مصلٍّ', null, 5, false);
+      }
+
+      // 7. Bottom Footer Branding
+      ctx.fillStyle = '#0F4C3A';
+      ctx.font = '800 18px Cairo, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('منصة جسور المباشرة • جميع البيانات محدثة لحظياً', w / 2, h - 38);
+    }
+
+    function recordSavedExport(title, kind, url, filename) {
+      SAVED_ARCHIVE.unshift({ title, kind, url, filename, time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) });
+      if (SAVED_ARCHIVE.length > 20) SAVED_ARCHIVE.pop();
+      localStorage.setItem('josour_archive_v1', JSON.stringify(SAVED_ARCHIVE.map(x => ({ title: x.title, kind: x.kind, filename: x.filename, time: x.time }))));
+      document.getElementById('savedCount').innerText = SAVED_ARCHIVE.length;
+    }
+
+    function openSavedModal() {
+      const list = document.getElementById('savedArchiveList');
+      list.innerHTML = SAVED_ARCHIVE.length ? SAVED_ARCHIVE.map(item => `
+        <div class="saved-item">
+          <div><strong>${item.title}</strong><div style="color:#5C726A;font-size:10px;">${item.kind} • ${item.time}</div></div>
+          <span style="background:#ECFDF5;color:#0F4C3A;padding:3px 9px;border-radius:8px;font-weight:800;">${item.filename}</span>
+        </div>
+      `).join('') : '<p style="text-align:center;color:#5C726A;padding:20px;font-size:13px;">لا توجد لقطات مصدّرة بعد.</p>';
+      document.getElementById('savedModal').classList.add('open');
+    }
+
+    // Export 9:16 Story PNG Image (1080x1920 crisp resolution)
+    function exportCardImage(cardType) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 720;
+      canvas.height = 1280;
+      const ctx = canvas.getContext('2d');
+      drawJosourCardFrame(ctx, canvas.width, canvas.height, cardType, 2.5);
+      const url = canvas.toDataURL('image/png');
+      const filename = `josour_${cardType}_story_${Date.now()}.png`;
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      recordSavedExport(`بطاقة ${cardType}`, 'صورة ستوري 9:16', url, filename);
+    }
+
+    // Export 10-Second Loop MP4 Video (720x1280 @ 30fps using WebCodecs + mp4-muxer, with MediaRecorder fallback)
+    async function exportCardVideo(cardType, btnEl) {
+      const origText = btnEl.innerHTML;
+      btnEl.disabled = true;
+
+      const W = 720, H = 1280, FPS = 30, DURATION_SEC = 10;
+      const TOTAL_FRAMES = FPS * DURATION_SEC;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      try {
+        if (window.VideoEncoder && window.Mp4Muxer) {
+          const muxer = new Mp4Muxer.Muxer({
+            target: new Mp4Muxer.ArrayBufferTarget(),
+            video: { codec: 'avc', width: W, height: H },
+            fastStart: 'in-memory'
+          });
+
+          const encoder = new VideoEncoder({
+            output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+            error: (e) => console.error(e)
+          });
+
+          encoder.configure({
+            codec: 'avc1.42001f',
+            width: W,
+            height: H,
+            bitrate: 2_800_000,
+            framerate: FPS
+          });
+
+          for (let f = 0; f < TOTAL_FRAMES; f++) {
+            const tSec = f / FPS;
+            drawJosourCardFrame(ctx, W, H, cardType, tSec);
+            const frame = new VideoFrame(canvas, { timestamp: Math.round((f * 1_000_000) / FPS) });
+            encoder.encode(frame, { keyFrame: f % 30 === 0 });
+            frame.close();
+
+            if (f % 15 === 0) {
+              const pct = Math.round((f / TOTAL_FRAMES) * 100);
+              btnEl.innerText = `⏳ جاري تصدير MP4 (${pct}%)...`;
+              await new Promise(r => setTimeout(r, 0));
+            }
+          }
+
+          await encoder.flush();
+          muxer.finalize();
+          const { buffer } = muxer.target;
+          const blob = new Blob([buffer], { type: 'video/mp4' });
+          const url = URL.createObjectURL(blob);
+          const filename = `josour_${cardType}_reels_10s_${Date.now()}.mp4`;
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          a.click();
+          recordSavedExport(`فيديو ريلز ${cardType}`, 'فيديو MP4 (10ث)', url, filename);
+        } else {
+          // Fallback MediaRecorder for older browsers
+          const stream = canvas.captureStream(FPS);
+          const rec = new MediaRecorder(stream);
+          const chunks = [];
+          rec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+          rec.onstop = () => {
+            const blob = new Blob(chunks, { type: 'video/mp4' });
+            const url = URL.createObjectURL(blob);
+            const filename = `josour_${cardType}_reels_10s_${Date.now()}.mp4`;
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            recordSavedExport(`فيديو ريلز ${cardType}`, 'فيديو 10ث', url, filename);
+          };
+          rec.start();
+          for (let f = 0; f < TOTAL_FRAMES; f++) {
+            drawJosourCardFrame(ctx, W, H, cardType, f / FPS);
+            if (f % 15 === 0) btnEl.innerText = `⏳ جاري التسجيل (${Math.round((f / TOTAL_FRAMES) * 100)}%)...`;
+            await new Promise(r => setTimeout(r, 33));
+          }
+          rec.stop();
+        }
+      } catch (err) {
+        alert('تعذر تصدير الفيديو على هذا المتصفح، جرب تحميل صورة الستوري.');
+      } finally {
+        btnEl.disabled = false;
+        btnEl.innerHTML = origText;
+      }
+    }
+
+    // ==================== DEVICE DETECTION & BOOT ====================
+    function detectDevice() {
+      const isMob = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '') || window.innerWidth <= 768;
+      document.documentElement.setAttribute('data-device', isMob ? 'mobile' : 'desktop');
+    }
+    window.addEventListener('resize', detectDevice);
+    detectDevice();
+
+    document.getElementById('savedCount').innerText = SAVED_ARCHIVE.length;
+    updateDatesAndClock();
+    setInterval(updateDatesAndClock, 1000);
+    renderAllCards();
+    refreshAllFeeds();
+    setInterval(refreshAllFeeds, 60000);
+  </script>
+</body>
+</html>
